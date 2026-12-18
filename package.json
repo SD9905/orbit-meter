@@ -1,0 +1,16 @@
+{
+  "name": "orbit-meter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OrbitMeter — Policy-scoped AI agent payment & x402 allowance vault on Stellar Soroban",
+  "scripts": {
+    "test:rpc": "node scripts/verify-testnet.mjs",
+    "serve": "python3 -m http.server 8080 --directory docs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.3.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0"
+  }
+}

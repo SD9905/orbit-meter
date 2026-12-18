@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrbitMeter — Policy-Scoped AI Agent Payments on Stellar Soroban</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='13' fill='%23070b14' stroke='%2338bdf8' stroke-width='3'/><circle cx='16' cy='16' r='5' fill='%236366f1'/></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="vendor/stellar-sdk.min.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-orb">
+        <span class="orb-ring"></span>
+        <span class="orb-core"></span>
+      </div>
+      <div>
+        <h1>OrbitMeter</h1>
+        <p class="subtitle">Policy-Scoped AI Agent Payment &amp; x402 Allowance Vault • Stellar Soroban</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="rpc-pill" class="pill pill-loading">
+        <span class="dot"></span>
+        <span id="rpc-status-text">Connecting to Stellar Testnet…</span>
+      </span>
+      <button id="btn-refresh" class="btn btn-secondary" type="button">↻ Refresh Live RPC</button>
+      <button id="btn-wallet" class="btn btn-primary" type="button">Connect Freighter / Varial</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Contract Bar -->
+    <section class="contract-bar card">
+      <div class="contract-bar-left">
+        <label for="contract-input" class="micro-label">LIVE SOROBAN CONTRACT ID (STELLAR TESTNET)</label>
+        <div class="contract-input-row">
+          <input id="contract-input" type="text" value="CDY6NBDSDVRM37K3GWLEB5NTA67CYO3RA7AWEPGUV3XXO6XE5GWE5WEK" spellcheck="false" />
+          <button id="btn-load-contract" class="btn btn-secondary btn-sm" type="button">Inspect</button>
+        </div>
+      </div>
+      <div class="contract-bar-links">
+        <span class="mode-badge" id="mode-badge">Read-Only Live Inspector</span>
+        <a id="link-expert" class="ext-link" href="https://stellar.expert/explorer/testnet/contract/CDY6NBDSDVRM37K3GWLEB5NTA67CYO3RA7AWEPGUV3XXO6XE5GWE5WEK" target="_blank" rel="noopener">Stellar Expert ↗</a>
+        <a id="link-lab" class="ext-link" href="https://lab.stellar.org/r/testnet/contract/CDY6NBDSDVRM37K3GWLEB5NTA67CYO3RA7AWEPGUV3XXO6XE5GWE5WEK" target="_blank" rel="noopener">Stellar Lab ↗</a>
+      </div>
+    </section>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid">
+      <div class="kpi card">
+        <span class="micro-label">ESCROWED IN VAULT</span>
+        <div class="kpi-val" id="kpi-locked">—</div>
+        <span class="kpi-sub">Native XLM SAC locked</span>
+      </div>
+      <div class="kpi card">
+        <span class="kpi-val accent-green" id="kpi-settled">—</span>
+        <span class="micro-label" style="order:-1">SETTLED VIA x402</span>
+        <span class="kpi-sub">Paid to API merchants</span>
+      </div>
+      <div class="kpi card">
+        <span class="micro-label">AGENT POLICIES</span>
+        <div class="kpi-val" id="kpi-policies">—</div>
+        <span class="kpi-sub" id="kpi-policies-sub">Active / Total</span>
+      </div>
+      <div class="kpi card">
+        <span class="micro-label">ON-CHAIN RECEIPTS</span>
+        <div class="kpi-val" id="kpi-receipts">—</div>
+        <span class="kpi-sub">Immutable Soroban records</span>
+      </div>
+      <div class="kpi card">
+        <span class="micro-label">TESTNET LEDGER</span>
+        <div class="kpi-val mono" id="kpi-ledger">—</div>
+        <span class="kpi-sub">soroban-testnet.stellar.org</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="policies" role="tab" aria-selected="true">Agent Policies &amp; x402 Guardrail Simulator</button>
+      <button class="tab" data-tab="receipts" role="tab" aria-selected="false">On-Chain Receipts &amp; Verified Transactions</button>
+      <button class="tab" data-tab="events" role="tab" aria-selected="false">Live Soroban Event Stream (<span id="event-count">0</span>)</button>
+    </nav>
+
+    <!-- Tab 1: Policies & Simulator -->
+    <section id="panel-policies" class="tab-panel active">
+      <div class="two-col">
+        <div>
+          <div class="section-head">
+            <h2>Live On-Chain Agent Policies</h2>
+            <span class="hint">Fetched live via Soroban RPC <code>list_policies(1, 50)</code></span>
+          </div>
+          <div id="policies-list" class="stack">
+            <div class="card skeleton">Loading live policies from Stellar Testnet…</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <h2>x402 Guardrail Preflight Simulator</h2>
+            <span class="hint">Tests spending limits &amp; kill-switch against live contract state</span>
+          </div>
+          <div class="card sim-card">
+            <div class="preset-row">
+              <span class="micro-label">QUICK SCENARIOS:</span>
+              <button type="button" class="chip" data-preset="valid">✓ 2.5 XLM Valid Charge</button>
+              <button type="button" class="chip" data-preset="overcap">✕ 15 XLM Exceeds Per-Call Cap</button>
+              <button type="button" class="chip" data-preset="revoked">✕ Charge Revoked Policy #2</button>
+            </div>
+            <form id="sim-form" class="sim-form">
+              <div class="field">
+                <label for="sim-policy">Target Agent Policy</label>
+                <select id="sim-policy"></select>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="sim-amount">Charge Amount (XLM)</label>
+                  <input id="sim-amount" type="number" step="0.01" min="0.01" value="2.50" />
+                </div>
+                <div class="field">
+                  <label for="sim-resource">x402 Resource Tag</label>
+                  <input id="sim-resource" type="text" value="price_feed" maxlength="12" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="sim-merchant">Merchant Address (G…)</label>
+                <input id="sim-merchant" type="text" value="GBDXW4XLIMQRPGZMDBPQ2X22AG5HYBQD4PLQ2C3RBLRUUVLKJ3HR7KUK" class="mono" />
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Run On-Chain Guardrail Check</button>
+            </form>
+
+            <div id="sim-result" class="sim-result hidden"></div>
+
+            <div class="cli-box">
+              <div class="cli-head">
+                <span class="micro-label">EQUIVALENT STELLAR CLI INVOCATION</span>
+                <button id="btn-copy-cli" class="btn btn-secondary btn-xs" type="button">Copy</button>
+              </div>
+              <pre id="sim-cli" class="mono"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Receipts & Verified TXs -->
+    <section id="panel-receipts" class="tab-panel">
+      <div class="section-head">
+        <h2>Live On-Chain Payment Receipts</h2>
+        <span class="hint">Fetched live via Soroban RPC <code>list_receipts(1, 50)</code></span>
+      </div>
+      <div class="card table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Receipt #</th>
+              <th>Policy #</th>
+              <th>Resource</th>
+              <th>Amount (XLM)</th>
+              <th>Agent</th>
+              <th>Merchant</th>
+              <th>Ledger Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="receipts-tbody">
+            <tr><td colspan="7" class="muted">Loading live receipts…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col" style="margin-top: 22px;">
+        <div>
+          <div class="section-head">
+            <h2>Live Horizon Testnet Balances</h2>
+            <span class="hint">Fetched from <code>horizon-testnet.stellar.org</code></span>
+          </div>
+          <div id="balances-list" class="stack">
+            <div class="card skeleton">Loading Horizon account balances…</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-head">
+            <h2>Verified Testnet Deployment &amp; Execution Log</h2>
+            <span class="hint">9 real transactions verifiable on Stellar Expert</span>
+          </div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Action</th>
+                  <th>Details</th>
+                  <th>Explorer</th>
+                </tr>
+              </thead>
+              <tbody id="verified-txs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Live Soroban Event Stream -->
+    <section id="panel-events" class="tab-panel">
+      <div class="section-head">
+        <h2>Live Soroban Contract Events</h2>
+        <span class="hint">Fetched live via Soroban RPC <code>getEvents</code> (<code>#[contractevent]</code>)</span>
+      </div>
+      <div id="events-list" class="stack">
+        <div class="card skeleton">Fetching recent contract events from Stellar Testnet…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Built for <strong>Stellar Hacks: Full Orbit (Dec 2026)</strong> • MIT Licensed • $0 Testnet Architecture</span>
+    <span class="mono">soroban-sdk 30.1.0 • Native XLM SAC</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Build artifacts
+target/
+node_modules/
+test_snapshots/
+
+# Secrets & local keys (NEVER commit Stellar secret seeds S...)
+.env
+.env.*
+*.key
+*.pem
+*.secret
+.stellar/
