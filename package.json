@@ -8,7 +8,7 @@
     "serve": "python3 -m http.server 8080 --directory docs"
   },
   "dependencies": {
-    "@stellar/stellar-sdk": "^13.3.0"
+    "@stellar/stellar-sdk": "17.5.0"
   },
   "devDependencies": {
     "playwright-core": "^1.50.0"
