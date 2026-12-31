@@ -165,11 +165,107 @@
     return JSON.stringify(obj, (_, v) => (typeof v === "bigint" ? v.toString() : v), 2);
   }
 
+  const LEDGER_TX = {
+    6317154: "250c9af19bdbf2a44fbf1c6461b3fbeb3f1fa34993669f7fe3cbced453cc638f",
+    6317155: "e4c4ef4c718646af8dfc23f214297de2f36d89e28cbc5968765731b37fa3a761",
+    6317156: "3c33bbaf7df61ec057e63522efab9827cb47ce61938fc187a0d0e37e0a1abfac",
+    6317157: "a32be81fc1e86254da2226c9e1356a2609680915200f49c97325aab1f9963194",
+    6317158: "696c76c98c75bbea2bfffa4f071b04994399aef0e64f09197d5b5f4460025acf",
+    6317159: "1dcd21690aaa84d3b2330b2c1e4de34363b14e5ac56543e061c10a4f34e0db76",
+    6317160: "8842974fb9230f6f39f389e40bc52b1bb52c05da873372a2a0731638525be258",
+  };
+
+  // Verified OrbitMeter contract events emitted on 18 Dec 2026 (ledgers 6317154–6317160).
+  // Soroban RPC getEvents only retains ~7 days, so these XDR records are the fallback
+  // when the live window no longer contains the deployment events.
+  const INDEXED_EVENT_SNAPSHOT = [
+    { id: "027131969833865217-0001", ledger: 6317154, topicsXdr: ["AAAADwAAAA5wb2xpY3lfY3JlYXRlZAAA", "AAAABQAAAAAAAAAB"], bodyXdr: "AAAAEQAAAAEAAAAHAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAApidWRnZXRfY2FwAAAAAAAKAAAAAAAAAAAAAAAAHc1lAAAAAA8AAAAKZXhwaXJlc19hdAAAAAAABQAAAABrTOTOAAAADwAAAAVsYWJlbAAAAAAAAA8AAAAIeDQwMl9hcGkAAAAPAAAADG1heF9wZXJfY2FsbAAAAAoAAAAAAAAAAAAAAAAF9eEAAAAADwAAAAlwcmluY2lwYWwAAAAAAAASAAAAAAAAAACAu7kN5amt4EjCSNWbQCcFFuTbghiZmi4ZQfT1VPJqXAAAAA8AAAAFdG9rZW4AAAAAAAASAAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5h" },
+    { id: "027131974128844801-0001", ledger: 6317155, topicsXdr: ["AAAADwAAAA1hZ2VudF9jaGFyZ2VkAAAA", "AAAABQAAAAAAAAAB"], bodyXdr: "AAAAEQAAAAEAAAAGAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAACFg7AAAAADwAAAAhtZXJjaGFudAAAABIAAAAAAAAAAEd7cutDIRebLBhfDV9aAbp8BgPj1w0LcQrjSlVqTs8fAAAADwAAAApyZWNlaXB0X2lkAAAAAAAFAAAAAAAAAAEAAAAPAAAAEHJlbWFpbmluZ19idWRnZXQAAAAKAAAAAAAAAAAAAAAAG7dWQAAAAA8AAAAIcmVzb3VyY2UAAAAPAAAACW9yYWNsZV9weAAAAA==" },
+    { id: "027131978423779329-0001", ledger: 6317156, topicsXdr: ["AAAADwAAAA1hZ2VudF9jaGFyZ2VkAAAA", "AAAABQAAAAAAAAAB"], bodyXdr: "AAAAEQAAAAEAAAAGAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAAAvrwgAAAADwAAAAhtZXJjaGFudAAAABIAAAAAAAAAAEd7cutDIRebLBhfDV9aAbp8BgPj1w0LcQrjSlVqTs8fAAAADwAAAApyZWNlaXB0X2lkAAAAAAAFAAAAAAAAAAIAAAAPAAAAEHJlbWFpbmluZ19idWRnZXQAAAAKAAAAAAAAAAAAAAAAGviaIAAAAA8AAAAIcmVzb3VyY2UAAAAPAAAACXdlYl9jcmF3bAAAAA==" },
+    { id: "027131982718750721-0001", ledger: 6317157, topicsXdr: ["AAAADwAAABBwb2xpY3lfdG9wcGVkX3Vw", "AAAABQAAAAAAAAAB"], bodyXdr: "AAAAEQAAAAEAAAADAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAAF9eEAAAAADwAAAA5uZXdfYnVkZ2V0X2NhcAAAAAAACgAAAAAAAAAAAAAAACPDRgAAAAAPAAAACXByaW5jaXBhbAAAAAAAABIAAAAAAAAAAIC7uQ3lqa3gSMJI1ZtAJwUW5NuCGJmaLhlB9PVU8mpc" },
+    { id: "027131987013742593-0001", ledger: 6317158, topicsXdr: ["AAAADwAAAA5wb2xpY3lfY3JlYXRlZAAA", "AAAABQAAAAAAAAAC"], bodyXdr: "AAAAEQAAAAEAAAAHAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAApidWRnZXRfY2FwAAAAAAAKAAAAAAAAAAAAAAAACPDRgAAAAA8AAAAKZXhwaXJlc19hdAAAAAAABQAAAABrLpJOAAAADwAAAAVsYWJlbAAAAAAAAA8AAAAHc2FuZGJveAAAAAAPAAAADG1heF9wZXJfY2FsbAAAAAoAAAAAAAAAAAAAAAAC+vCAAAAADwAAAAlwcmluY2lwYWwAAAAAAAASAAAAAAAAAACAu7kN5amt4EjCSNWbQCcFFuTbghiZmi4ZQfT1VPJqXAAAAA8AAAAFdG9rZW4AAAAAAAASAAAAAdeSi3LCcDzP6vfrn/TvTVBKVai5efybRQ6iyEK00c5h" },
+    { id: "027131991308726273-0001", ledger: 6317159, topicsXdr: ["AAAADwAAAA1hZ2VudF9jaGFyZ2VkAAAA", "AAAABQAAAAAAAAAC"], bodyXdr: "AAAAEQAAAAEAAAAGAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAAZhbW91bnQAAAAAAAoAAAAAAAAAAAAAAAABMS0AAAAADwAAAAhtZXJjaGFudAAAABIAAAAAAAAAAEd7cutDIRebLBhfDV9aAbp8BgPj1w0LcQrjSlVqTs8fAAAADwAAAApyZWNlaXB0X2lkAAAAAAAFAAAAAAAAAAMAAAAPAAAAEHJlbWFpbmluZ19idWRnZXQAAAAKAAAAAAAAAAAAAAAAB7+kgAAAAA8AAAAIcmVzb3VyY2UAAAAPAAAACWxsbV9pbmZlcgAAAA==" },
+    { id: "027131995603701761-0001", ledger: 6317160, topicsXdr: ["AAAADwAAAA5wb2xpY3lfcmV2b2tlZAAA", "AAAABQAAAAAAAAAC"], bodyXdr: "AAAAEQAAAAEAAAADAAAADwAAAAVhZ2VudAAAAAAAABIAAAAAAAAAALzf9vq47DulqQYk9TtF+J0MCu3Fs+62m40g0ySPPc1ZAAAADwAAAAlwcmluY2lwYWwAAAAAAAASAAAAAAAAAACAu7kN5amt4EjCSNWbQCcFFuTbghiZmi4ZQfT1VPJqXAAAAA8AAAAGcmVmdW5kAAAAAAAKAAAAAAAAAAAAAAAAB7+kgA==" },
+  ];
+
+  function setEventsNote(text) {
+    const note = $("events-note");
+    if (!note) return;
+    if (!text) {
+      note.classList.add("hidden");
+      note.textContent = "";
+      return;
+    }
+    note.classList.remove("hidden");
+    note.textContent = text;
+  }
+
+  function decodeIndexedRecord(rec) {
+    const topics = (rec.topicsXdr || []).map((x) => StellarSdk.xdr.ScVal.fromXDR(x, "base64"));
+    const value = StellarSdk.xdr.ScVal.fromXDR(rec.bodyXdr, "base64");
+    const ledger = rec.ledger || Number(BigInt(String(rec.id).split("-")[0]) >> 32n);
+    return { topic: topics, value, ledger, txHash: LEDGER_TX[ledger] || "" };
+  }
+
+  async function fetchRpcEvents(contractId) {
+    let oldest = 1;
+    try {
+      const health = await rpc.getHealth();
+      if (health && health.oldestLedger) oldest = Number(health.oldestLedger);
+    } catch (_) { /* health is optional; fall through to a bounded start ledger */ }
+
+    const collected = [];
+    let cursor = null;
+    let startLedger = Math.max(1, oldest);
+    for (let page = 0; page < 6; page++) {
+      let evRes;
+      try {
+        evRes = cursor
+          ? await rpc.getEvents({ cursor, filters: [{ type: "contract", contractIds: [contractId] }], limit: 100 })
+          : await rpc.getEvents({ startLedger, filters: [{ type: "contract", contractIds: [contractId] }], limit: 100 });
+      } catch (err) {
+        const msg = String((err && err.message) || err);
+        const range = msg.match(/ledger range:\s*(\d+)\s*-\s*(\d+)/i);
+        if (!cursor && range) {
+          startLedger = Number(range[1]);
+          evRes = await rpc.getEvents({
+            startLedger,
+            filters: [{ type: "contract", contractIds: [contractId] }],
+            limit: 100,
+          });
+        } else {
+          throw err;
+        }
+      }
+      const batch = evRes.events || [];
+      collected.push(...batch);
+      if (batch.length < 100 || !evRes.cursor) break;
+      cursor = evRes.cursor;
+    }
+    return collected;
+  }
+
+  async function fetchIndexedEvents(contractId) {
+    if (contractId !== DEFAULT_CONTRACT_ID) return { events: [], source: "none" };
+    try {
+      const url = "https://api.stellar.expert/explorer/testnet/contract/" + contractId + "/events?order=asc&limit=50";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Stellar Expert events HTTP " + res.status);
+      const data = await res.json();
+      const records = (data && data._embedded && data._embedded.records) || [];
+      const events = records
+        .filter((rec) => !rec.contract || rec.contract === contractId)
+        .map(decodeIndexedRecord);
+      if (events.length) return { events, source: "expert" };
+    } catch (_) { /* use the bundled verified snapshot */ }
+    return { events: INDEXED_EVENT_SNAPSHOT.map(decodeIndexedRecord), source: "snapshot" };
+  }
+
   function renderEvents(events) {
     $("event-count").textContent = String(events.length);
     const list = $("events-list");
     if (!events.length) {
-      list.innerHTML = '<div class="card muted">No recent Soroban events in the last 2,000 ledgers.</div>';
+      list.innerHTML = '<div class="card muted">No Soroban events are available for this contract in the RPC retention window (~7 days).</div>';
       return;
     }
     list.innerHTML = events.slice().reverse().map((ev) => {
@@ -311,15 +407,36 @@
       renderPolicies(state.policies);
       renderReceipts(state.receipts);
 
-      // Fetch live Soroban events
-      const startLedger = Math.max(1, latest.sequence - 2000);
-      const evRes = await rpc.getEvents({
-        startLedger,
-        filters: [{ type: "contract", contractIds: [state.contractId] }],
-        limit: 25,
-      });
-      state.events = evRes.events || [];
-      renderEvents(state.events);
+      // Fetch live Soroban events across the RPC retention window (~7 days).
+      // If the Dec 18 deployment events have aged out, show the verified indexed events.
+      try {
+        const liveEvents = await fetchRpcEvents(state.contractId);
+        if (liveEvents.length) {
+          state.events = liveEvents;
+          setEventsNote("");
+        } else {
+          const indexed = await fetchIndexedEvents(state.contractId);
+          state.events = indexed.events;
+          if (indexed.events.length) {
+            const via = indexed.source === "expert"
+              ? "the Stellar Expert index of those Testnet transactions"
+              : "the verified event snapshot recorded from those transactions";
+            setEventsNote("Soroban RPC keeps about 7 days of event history. These OrbitMeter events were emitted on 18 Dec 2026 and are outside that window, so this tab shows the same verified contract events from " + via + ".");
+          } else {
+            setEventsNote("Soroban RPC keeps about 7 days of event history, and no events for this contract are inside that window.");
+          }
+        }
+        renderEvents(state.events);
+      } catch (eventErr) {
+        const indexed = await fetchIndexedEvents(state.contractId);
+        state.events = indexed.events;
+        renderEvents(state.events);
+        if (indexed.events.length) {
+          setEventsNote("Live Soroban RPC getEvents was unavailable, so this tab shows the verified indexed OrbitMeter events instead.");
+        } else {
+          setEventsNote("Unable to load Soroban events: " + (eventErr && eventErr.message ? eventErr.message : String(eventErr)));
+        }
+      }
 
       setRpcPill("live", `Testnet Live • Ledger #${latest.sequence.toLocaleString()}`);
       runGuardrailSimulation();

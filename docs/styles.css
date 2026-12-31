@@ -234,3 +234,5 @@ td a:hover { text-decoration: underline; }
 
 .balance-addr a { color: var(--accent-2); text-decoration: none; }
 .balance-addr a:hover { text-decoration: underline; }
+
+#events-note.hidden { display: none; }
